@@ -1,0 +1,1000 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>豌豆射手打僵尸｜乘除混合闯关</title>
+  <style>
+    :root{
+      --bg1:#0b1220;
+      --line:rgba(255,255,255,.12);
+      --text:#e6edf7;
+      --muted:#9fb0cc;
+      --good:#2dd4bf;
+      --bad:#fb7185;
+      --warn:#fbbf24;
+      --shadow:0 12px 30px rgba(0,0,0,.35);
+      --r:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "PingFang SC","Microsoft YaHei", Arial;
+      background:
+        radial-gradient(1200px 700px at 20% 10%, #2a3d7a 0%, var(--bg1) 55%),
+        radial-gradient(900px 500px at 85% 60%, #1f6a5a 0%, var(--bg1) 55%);
+      color:var(--text);
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      padding:18px;
+    }
+    .app{width:min(1020px,100%); display:grid; gap:16px; align-content:start}
+    .card{
+      border:1px solid var(--line);
+      border-radius:var(--r);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .hd{
+      padding:14px 16px;
+      border-bottom:1px solid var(--line);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      background: rgba(0,0,0,.10);
+    }
+    .title{font-weight:1000; letter-spacing:.3px; display:flex; align-items:center; gap:10px}
+    .badge{
+      font-size:12px;
+      padding:4px 10px;
+      border:1px solid var(--line);
+      border-radius:999px;
+      color:var(--muted);
+      background: rgba(0,0,0,.15);
+      white-space:nowrap;
+    }
+    .bd{padding:16px}
+    .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    button{
+      border:none;
+      border-radius:14px;
+      padding:10px 14px;
+      cursor:pointer;
+      font:inherit;
+      color:inherit;
+      font-weight:900;
+      transition: transform .06s ease, background .2s ease;
+      background: rgba(45,212,191,.16);
+      border:1px solid rgba(45,212,191,.35);
+    }
+    button:hover{background: rgba(45,212,191,.22)}
+    button:active{transform:translateY(1px)}
+    .btn-secondary{
+      font-weight:800;
+      background: rgba(255,255,255,.06);
+      border:1px solid var(--line);
+    }
+    .btn-danger{
+      background: rgba(251,113,133,.14);
+      border:1px solid rgba(251,113,133,.35);
+    }
+
+    .field{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:14px;
+    }
+    @media(max-width:900px){ .field{grid-template-columns:1fr} }
+
+    .fighter{
+      border:1px solid var(--line);
+      border-radius:var(--r);
+      background: rgba(0,0,0,.14);
+      padding:14px;
+      position:relative;
+      overflow:hidden;
+    }
+    .fighter .top{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:10px;
+    }
+    .name{font-size:16px; font-weight:1000}
+    .sub{font-size:12px; color:var(--muted); margin-top:4px}
+
+    .spriteBox{
+      margin-top:12px;
+      height:200px;
+      border-radius:16px;
+      border:1px dashed rgba(255,255,255,.16);
+      display:grid;
+      place-items:center;
+      background:
+        radial-gradient(circle at 20% 30%, rgba(251,191,36,.18), transparent 45%),
+        radial-gradient(circle at 80% 60%, rgba(45,212,191,.14), transparent 45%);
+      user-select:none;
+      position:relative;
+      overflow:hidden;
+      padding:12px;
+    }
+
+    .ph{
+      width:100%;
+      height:100%;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.18);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      text-align:center;
+      color:var(--muted);
+      padding:10px;
+      padding-bottom:0px;
+      overflow:hidden;
+    }
+    .ph .big{
+      font-size:44px;
+      line-height:1;
+      filter: drop-shadow(0 10px 12px rgba(0,0,0,.35));
+    }
+    .ph .txt{
+      font-size:12px;
+      line-height:1.5;
+    }
+    .hidden{display:none!important}
+
+    .gif{
+      width:100%;
+      height:100%;
+      max-width:100%;
+      max-height:100%;
+      object-fit: contain;
+      border-radius: 12px;
+      display:block;
+    }
+    .txt{overflow-wrap:anywhere; word-break:break-word;}
+
+    .hpWrap{margin-top:12px}
+    .hpLabel{display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:6px}
+    .bar{
+      height:14px;
+      border-radius:999px;
+      background: rgba(255,255,255,.06);
+      border:1px solid var(--line);
+      overflow:hidden;
+    }
+    .fill{
+      height:100%;
+      width:100%;
+      border-radius:999px;
+      background: #22c55e;
+      transition: width .35s ease;
+    }
+    .fill.hp-good{ background:#22c55e; }
+    .fill.hp-mid{ background:#f59e0b; }
+    .fill.hp-low{ background:#ef4444; }
+
+    .qa{
+      margin-top:14px;
+      border:1px solid var(--line);
+      border-radius:var(--r);
+      background: rgba(0,0,0,.14);
+      padding:14px;
+    }
+    .qline{
+      display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;
+    }
+    .question{
+      font-size:28px;
+      font-weight:1000;
+      letter-spacing:.4px;
+    }
+    .timer{
+      font-size:14px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.18);
+      color: var(--warn);
+      font-weight:1000;
+    }
+    .hint{
+      margin-top:8px;
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.6;
+    }
+    .answerRow{
+      margin-top:12px;
+      display:grid;
+      grid-template-columns: 1fr auto auto;
+      gap:10px;
+      align-items:center;
+    }
+    @media(max-width:560px){
+      .answerRow{grid-template-columns:1fr; }
+    }
+    input{
+      width:100%;
+      padding:12px 14px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.18);
+      color:var(--text);
+      font-size:18px;
+      outline:none;
+    }
+    input:focus{border-color: rgba(45,212,191,.6)}
+    .log{
+      margin-top:12px;
+      border:1px solid var(--line);
+      border-radius:14px;
+      background: rgba(0,0,0,.16);
+      padding:12px;
+      max-height:210px;
+      overflow:auto;
+      font-size:13px;
+      line-height:1.55;
+    }
+    .good{color:var(--good); font-weight:1000}
+    .bad{color:var(--bad); font-weight:1000}
+    .warn{color:var(--warn); font-weight:1000}
+
+    /* End overlay */
+    .overlay{
+      position:fixed;
+      inset:0;
+      background: rgba(0,0,0,.66);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+      z-index:999;
+    }
+    .overlay.show{display:flex}
+    .endCard{
+      width:min(860px, 100%);
+      border:1px solid var(--line);
+      border-radius:22px;
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .endBody{padding:18px}
+    .endScene{
+      margin-top:14px;
+      height:280px;
+      border-radius:18px;
+      border:1px dashed rgba(255,255,255,.16);
+      background:
+        linear-gradient(180deg, rgba(34,197,94,.12), rgba(0,0,0,.10)),
+        radial-gradient(circle at 20% 70%, rgba(251,191,36,.16), transparent 45%),
+        radial-gradient(circle at 85% 55%, rgba(45,212,191,.12), transparent 45%);
+      display:grid;
+      place-items:center;
+      position:relative;
+      overflow:hidden;
+    }
+    .endScene.win-scene{height:420px;}
+    .sceneGround{
+      position:absolute;
+      left:0; right:0; bottom:0;
+      height:70px;
+      background: rgba(0,0,0,.18);
+      border-top:1px solid rgba(255,255,255,.10);
+    }
+
+    /* End sprites layout */
+    .sceneSprites{
+      position:relative;
+      z-index:2;
+      width:min(760px, 100%);
+      height:100%;
+      display:flex;
+      align-items:flex-end;
+      justify-content:center;
+      gap:18px;
+      padding:18px;
+    }
+    .sceneSprites.win-only{
+      width:100%;
+      align-items:flex-start;
+      padding:12px;
+    }
+    .sceneSprites.single-top{
+      width:100%;
+      align-items:flex-start;
+      padding:12px;
+    }
+    .endSlot{
+      width: 320px;
+      height: 220px;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.16);
+      display:grid;
+      place-items:center;
+      overflow:hidden;
+      position:relative;
+    }
+    .endSlot .fallback{
+      font-size:120px;
+      filter: drop-shadow(0 14px 16px rgba(0,0,0,.35));
+      line-height:1;
+    }
+    .endSlot.stand{transform: translateY(-10px);}
+    .endSlot.fallen{transform: translateY(18px) rotate(0deg);}
+    .endSlot.fallen .fallback{transform: rotate(90deg); transform-origin:center;}
+    .endSlot.solo{
+      width:min(560px, 100%);
+      height:100%;
+      max-height:500px;
+      transform:none;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      align-self:flex-start;
+    }
+    .endSlot.solo .gif{
+      width:auto;
+      height:100%;
+      max-width:100%;
+      max-height:100%;
+      object-fit:contain;
+      object-position:center center;
+    }
+
+    /* FX (battle hit) */
+    .hitFlash{animation: flash .22s linear 2;}
+    @keyframes flash{
+      0%{opacity:1}
+      50%{opacity:.55}
+      100%{opacity:1}
+    }
+    .knockback{animation: knock .22s ease-out 1;}
+    @keyframes knock{
+      0%{transform: translateX(0)}
+      60%{transform: translateX(14px)}
+      100%{transform: translateX(0)}
+    }
+    .shake{animation: shake .25s linear 1;}
+    @keyframes shake{
+      0%{transform:translateX(0)}
+      25%{transform:translateX(-4px)}
+      50%{transform:translateX(4px)}
+      75%{transform:translateX(-3px)}
+      100%{transform:translateX(0)}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <section class="card">
+      <div class="hd">
+        <div class="title">🌱 豌豆射手打僵尸｜乘除混合闯关 <span class="badge" id="phaseBadge">准备中</span></div>
+        <div class="row">
+          <span class="badge" id="modeBadge">第1关 / 共8关</span>
+          <button class="btn-secondary" id="btnStart">开始</button>
+          <button class="btn-secondary" id="btnNewZombie">重试本关</button>
+          <button class="btn-danger" id="btnReset">重置到第1关</button>
+        </div>
+      </div>
+
+      <div class="bd">
+        <div class="field">
+          <!-- Peashooter -->
+          <div class="fighter" id="peaCard">
+            <div class="top">
+              <div>
+                <div class="name" id="peaName">普通豌豆射手（你）</div>
+                <div class="sub">答错 / 超时：你掉血；连对 3 题：触发奖励</div>
+              </div>
+              <span class="badge">HP</span>
+            </div>
+
+            <div class="spriteBox" id="peaBox">
+              <div class="ph" id="peaIdlePh">
+                <div class="big">🌱</div>
+                <div class="txt"><strong>豌豆射手（待机图）</strong><br/>可在配置中填入图片路径。</div>
+              </div>
+              <div class="ph hidden" id="peaBattlePh">
+                <div class="big">🌱</div>
+                <div class="txt"><strong>豌豆射手（战斗图）</strong><br/>可在配置中填入图片路径。</div>
+              </div>
+            </div>
+
+            <div class="hpWrap">
+              <div class="hpLabel">
+                <span>豌豆射手 HP</span>
+                <span id="peaHpText">-- / --</span>
+              </div>
+              <div class="bar"><div class="fill" id="peaHpFill"></div></div>
+            </div>
+          </div>
+
+          <!-- Zombie -->
+          <div class="fighter" id="zombieCard">
+            <div class="top">
+              <div>
+                <div class="name" id="zombieName">普通僵尸</div>
+                <div class="sub">答对：僵尸掉血</div>
+              </div>
+              <span class="badge">HP</span>
+            </div>
+
+            <div class="spriteBox" id="zombieBox">
+              <div class="ph" id="zombieIdlePh">
+                <div class="big" id="zombieIdleEmoji">🧟</div>
+                <div class="txt"><strong>僵尸（待机图）</strong><br/>可在配置中填入图片路径。</div>
+              </div>
+              <div class="ph hidden" id="zombieBattlePh">
+                <div class="big" id="zombieBattleEmoji">🧟</div>
+                <div class="txt"><strong>僵尸（战斗图）</strong><br/>可在配置中填入图片路径。</div>
+              </div>
+            </div>
+
+            <div class="hpWrap">
+              <div class="hpLabel">
+                <span>僵尸 HP</span>
+                <span id="zombieHpText">-- / --</span>
+              </div>
+              <div class="bar"><div class="fill" id="zombieHpFill"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Q&A -->
+        <div class="qa">
+          <div class="qline">
+            <div class="question" id="question">点击“开始”出题</div>
+            <div class="timer" id="timer">⏱ 10.0s</div>
+          </div>
+
+          <div class="hint">
+            模式：<span class="warn">表内乘除法混合（2~9）</span>（除法题保证整除）
+            ｜每关固定 <strong>6题</strong>
+            ｜<strong>答对</strong>：僵尸掉血
+            ｜<strong>答错/超时</strong>：豌豆射手掉血
+            ｜<strong>连对3题</strong>：触发奖励
+          </div>
+
+          <div class="answerRow">
+            <input id="answer" inputmode="numeric" autocomplete="off" placeholder="输入答案（例如 8）" />
+            <button id="btnSubmit">发射！</button>
+            <button class="btn-secondary" id="btnSkip">跳过</button>
+          </div>
+
+          <div class="log" id="log"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- End overlay -->
+  <div class="overlay" id="overlay">
+    <div class="endCard">
+      <div class="hd">
+        <div class="title" id="endTitle">结算</div>
+        <div class="badge" id="endBadge">—</div>
+      </div>
+      <div class="endBody">
+        <div class="endScene">
+          <div class="sceneSprites" id="sceneSprites">
+            <!-- injected -->
+          </div>
+          <div class="sceneGround"></div>
+        </div>
+        <div class="hint" id="endText" style="margin-top:10px;"></div>
+        <div class="row" style="margin-top:14px;">
+          <button id="btnPlayAgain">下一局</button>
+          <button class="btn-secondary" id="btnClose">关闭</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const clamp = (n,a,b)=>Math.max(a,Math.min(b,n));
+  const randInt = (a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+
+  // ============================
+  // ✅ 关卡配置（在这里填图片路径）
+  // ============================
+  const LEVELS = [
+    { peaName:"普通豌豆射手", zombieName:"普通僵尸", peaEmoji:"🌱", zombieEmoji:"🧟", peaIdleImage:"assets/peaIdleImage.webp", peaBattleImage:"assets/peaBattleImage.webp", zombieIdleImage:"assets/zombieIdleImage.webp", zombieBattleImage:"assets/zombieBattleImage.webp", winPeaImage:"assets/win.png", losePeaImage:"assets/loose.png" },
+    { peaName:"食人花豌豆射手", zombieName:"旗帜僵尸", peaEmoji:"🌻", zombieEmoji:"🚩", peaIdleImage:"assets/chomper.jpeg", peaBattleImage:"assets/chomper.jpeg", zombieIdleImage:"assets/Tutorialflagidle.webp", zombieBattleImage:"assets/Tutorialflageat.webp", winPeaImage:"assets/win.png", losePeaImage:"assets/loose.png" },
+    { peaName:"火焰豌豆射手", zombieName:"路障僵尸", peaEmoji:"🔥", zombieEmoji:"🧱", peaIdleImage:"assets/Firepea_idle.webp", peaBattleImage:"assets/Firepea_shoot.webp", zombieIdleImage:"assets/Conehead-Zombie-idle.webp", zombieBattleImage:"assets/Conehead_Zombie_eat.webp", winPeaImage:"assets/win.png", losePeaImage:"assets/loose.png" },
+    { peaName:"寒冰豌豆射手", zombieName:"铁桶僵尸", peaEmoji:"❄️", zombieEmoji:"🪣", peaIdleImage:"assets/SnowPeaidle.webp", peaBattleImage:"assets/SnowPeashoot.png", zombieIdleImage:"assets/BucketheadZombie.webp", zombieBattleImage:"assets/Bucketheadeat.webp", winPeaImage:"assets/win.png", losePeaImage:"assets/loose.png" },
+    { peaName:"电磁豌豆射手", zombieName:"橄榄球僵尸", peaEmoji:"⚡", zombieEmoji:"🏈", peaIdleImage:"assets/Electric_Peashooter_idle.webp", peaBattleImage:"assets/electric_pea_shoot.webp", zombieIdleImage:"assets/Football-Zombie-idle.webp", zombieBattleImage:"assets/Running_Zombie_football.webp", winPeaImage:"assets/win.png", losePeaImage:"assets/loose.png" },
+    { peaName:"剧毒豌豆射手", zombieName:"报纸僵尸", peaEmoji:"☠️", zombieEmoji:"📰", peaIdleImage:"assets/toxic_pea_idle.jpeg", peaBattleImage:"assets/toxic_pea_idle.jpeg", zombieIdleImage:"assets/newspaper_idle.webp", zombieBattleImage:"assets/newspaper_eat.webp", winPeaImage:"assets/win.png", losePeaImage:"assets/loose.png" },
+    { peaName:"暗影豌豆射手", zombieName:"撑杆跳僵尸", peaEmoji:"🌑", zombieEmoji:"🏃", peaIdleImage:"assets/Shadow_Peashooter_idle.webp", peaBattleImage:"assets/Shadowpeashooter_powered.webp", zombieIdleImage:"assets/Pole-Vaulting-Zombie-idle.webp", zombieBattleImage:"assets/Polevaulterzombie_run.webp", winPeaImage:"assets/win.png", losePeaImage:"assets/loose.png" },
+    { peaName:"章鱼豌豆射手", zombieName:"巨人僵尸", peaEmoji:"🐙", zombieEmoji:"🗿", peaIdleImage:"assets/gatling_idle.webp", peaBattleImage:"assets/gateling_shoot.webp", zombieIdleImage:"assets/gargantuar_idle.webp", zombieBattleImage:"assets/gaint_attact.webp", winPeaImage:"assets/win.png", losePeaImage:"assets/loose.png" },
+  ];
+
+  const IMAGE_FIT = "contain";
+
+  // ---- Config ----
+  const TIME_LIMIT_MS = 10000;
+  const QUESTIONS_PER_ROUND = 6;
+  const DIV_MIN = 2, DIV_MAX = 9;
+  const WRONG_DAMAGE = 5;
+  const TIMEOUT_DAMAGE = 5;
+
+  const STREAK_TARGET = 3;
+  const STREAK_NEXT_QUESTION_BONUS_MS = 3000;
+
+  // ---- State ----
+  const state = {
+    playing:false,
+    q:null,
+    peaMax: 30,
+    peaHp: 30,
+    zombieMax: 30,
+    zombieHp: 30,
+    levelIndex: 0,
+    pendingLevelIndex: 0,
+    streak: 0,
+    questionsDone: 0,
+    nextQuestionExtraMs: 0,
+    timerId: null,
+    deadline: 0,
+  };
+
+  function currentLevel(){
+    return LEVELS[state.levelIndex];
+  }
+
+  function log(html){
+    const el=$("log");
+    const div=document.createElement("div");
+    div.innerHTML=html;
+    el.appendChild(div);
+    el.scrollTop=el.scrollHeight;
+  }
+
+  function setPhaseBadge(text,tone){
+    const b=$("phaseBadge");
+    b.textContent=text;
+    b.style.borderColor =
+      tone==="good" ? "rgba(45,212,191,.45)" :
+      tone==="bad"  ? "rgba(251,113,133,.45)" :
+      tone==="warn" ? "rgba(251,191,36,.45)" :
+      "rgba(255,255,255,.12)";
+    b.style.color =
+      tone==="good" ? "var(--good)" :
+      tone==="bad"  ? "var(--bad)" :
+      tone==="warn" ? "var(--warn)" :
+      "var(--muted)";
+  }
+
+  function syncHP(){
+    const peaRatio = clamp(state.peaHp/state.peaMax,0,1);
+    const zombieRatio = clamp(state.zombieHp/state.zombieMax,0,1);
+
+    $("peaHpText").textContent = `${Math.max(0,state.peaHp)} / ${state.peaMax}`;
+    $("zombieHpText").textContent = `${Math.max(0,state.zombieHp)} / ${state.zombieMax}`;
+    $("peaHpFill").style.width = `${peaRatio*100}%`;
+    $("zombieHpFill").style.width = `${zombieRatio*100}%`;
+
+    const setHpColor = (el, ratio) => {
+      el.classList.remove("hp-good", "hp-mid", "hp-low");
+      if(ratio > 0.6){
+        el.classList.add("hp-good");
+      }else if(ratio > 0.3){
+        el.classList.add("hp-mid");
+      }else{
+        el.classList.add("hp-low");
+      }
+    };
+
+    setHpColor($("peaHpFill"), peaRatio);
+    setHpColor($("zombieHpFill"), zombieRatio);
+  }
+
+  function shake(el){
+    el.classList.remove("shake");
+    void el.offsetWidth;
+    el.classList.add("shake");
+  }
+
+  function stopTimer(){
+    if(state.timerId){
+      clearInterval(state.timerId);
+      state.timerId=null;
+    }
+  }
+
+  function startTimer(){
+    stopTimer();
+    const thisQuestionLimit = TIME_LIMIT_MS + state.nextQuestionExtraMs;
+    state.nextQuestionExtraMs = 0;
+    state.deadline = Date.now() + thisQuestionLimit;
+    state.timerId = setInterval(() => {
+      const msLeft = state.deadline - Date.now();
+      const sec = Math.max(0, msLeft / 1000);
+      $("timer").textContent = `⏱ ${sec.toFixed(1)}s`;
+      if(msLeft <= 0){
+        stopTimer();
+        onTimeout();
+      }
+    }, 100);
+  }
+
+  function injectImageOrPlaceholder(targetId, src, emoji, title, configPath){
+    const host = $(targetId);
+    if(!host) return;
+    if(src){
+      host.innerHTML = "";
+      const img = document.createElement("img");
+      img.className = "gif";
+      img.alt = title;
+      img.src = src;
+      img.style.objectFit = IMAGE_FIT;
+      host.appendChild(img);
+      return;
+    }
+    host.innerHTML = `
+      <div class="big">${emoji}</div>
+      <div class="txt"><strong>${title}</strong><br/>图片占位：<code>${configPath}</code></div>
+    `;
+  }
+
+  function updateLevelUI(){
+    const lvl = currentLevel();
+    $("modeBadge").textContent = `第${state.levelIndex + 1}关 / 共${LEVELS.length}关`;
+    $("peaName").textContent = `${lvl.peaName}（你）`;
+    $("zombieName").textContent = lvl.zombieName;
+  }
+
+  function setupLevelSprites(){
+    const lvl = currentLevel();
+    const i = state.levelIndex;
+    injectImageOrPlaceholder("peaIdlePh", lvl.peaIdleImage, lvl.peaEmoji, `${lvl.peaName}（待机图）`, `LEVELS[${i}].peaIdleImage`);
+    injectImageOrPlaceholder("peaBattlePh", lvl.peaBattleImage || lvl.peaIdleImage, lvl.peaEmoji, `${lvl.peaName}（战斗图）`, `LEVELS[${i}].peaBattleImage`);
+    injectImageOrPlaceholder("zombieIdlePh", lvl.zombieIdleImage, lvl.zombieEmoji, `${lvl.zombieName}（待机图）`, `LEVELS[${i}].zombieIdleImage`);
+    injectImageOrPlaceholder("zombieBattlePh", lvl.zombieBattleImage || lvl.zombieIdleImage, lvl.zombieEmoji, `${lvl.zombieName}（战斗图）`, `LEVELS[${i}].zombieBattleImage`);
+  }
+
+  function setSpriteState(isPlaying){
+    $("peaIdlePh").classList.toggle("hidden", isPlaying);
+    $("peaBattlePh").classList.toggle("hidden", !isPlaying);
+    $("zombieIdlePh").classList.toggle("hidden", isPlaying);
+    $("zombieBattlePh").classList.toggle("hidden", !isPlaying);
+  }
+
+  // ---- Question generator ----
+  function makeQuestion(){
+    const isMultiply = Math.random() < 0.5;
+    if(isMultiply){
+      const a = randInt(DIV_MIN, DIV_MAX);
+      const b = randInt(1, 9);
+      return {
+        type: "mul",
+        text: `${a} × ${b} = ?`,
+        answer: a * b,
+        explain: `${a} × ${b} = ${a * b}`,
+      };
+    }
+    const divisor = randInt(DIV_MIN, DIV_MAX);
+    const quotient = randInt(1, 9);
+    const dividend = divisor * quotient;
+    return {
+      type: "div",
+      text: `${dividend} ÷ ${divisor} = ?`,
+      answer: quotient,
+      explain: `${dividend} ÷ ${divisor} = ${quotient}（因为 ${divisor} × ${quotient} = ${dividend}）`,
+    };
+  }
+
+  function resetHP(){
+    state.peaMax = 30;
+    state.zombieMax = 30;
+    state.peaHp = state.peaMax;
+    state.zombieHp = state.zombieMax;
+    state.streak = 0;
+    syncHP();
+  }
+
+  function nextQuestion(){
+    state.q = makeQuestion();
+    const nextNo = state.questionsDone + 1;
+    $("question").textContent = `第${nextNo}/${QUESTIONS_PER_ROUND}题：${state.q.text}`;
+    $("answer").value = "";
+    $("answer").focus();
+    startTimer();
+  }
+
+  function zombieHitFX(){
+    const zBox = $("zombieBattlePh");
+    zBox.classList.remove("hitFlash","knockback");
+    void zBox.offsetWidth;
+    zBox.classList.add("hitFlash","knockback");
+  }
+
+  // ---- Combat ----
+  function endGame(win){
+    state.playing=false;
+    stopTimer();
+    setSpriteState(false);
+
+    if(win){
+      const finishedLevelIndex = state.levelIndex;
+      if(state.levelIndex < LEVELS.length - 1){
+        state.pendingLevelIndex = state.levelIndex + 1;
+      }else{
+        state.pendingLevelIndex = 0;
+      }
+      state.levelIndex = state.pendingLevelIndex;
+      updateLevelUI();
+      setupLevelSprites();
+      setPhaseBadge("胜利！","good");
+      showEndScreen(true, finishedLevelIndex);
+    }else{
+      const failedLevelIndex = state.levelIndex;
+      state.pendingLevelIndex = 0;
+      state.levelIndex = state.pendingLevelIndex;
+      updateLevelUI();
+      setupLevelSprites();
+      setPhaseBadge("失败","bad");
+      showEndScreen(false, failedLevelIndex);
+    }
+  }
+
+  function damageZombie(amount, why="命中！"){
+    state.zombieHp -= amount;
+    syncHP();
+    shake($("zombieCard"));
+    zombieHitFX();
+    log(`💥 <span class="good">${why}</span> ${currentLevel().zombieName} 掉血 <strong>${amount}</strong>，剩余 HP：<strong>${Math.max(0,state.zombieHp)}</strong>`);
+  }
+
+  function damagePea(amount, reasonText){
+    state.peaHp -= amount;
+    syncHP();
+    shake($("peaCard"));
+    log(`🩹 <span class="bad">${reasonText}</span> ${currentLevel().peaName} 掉血 <strong>${amount}</strong>，剩余 HP：<strong>${Math.max(0,state.peaHp)}</strong>`);
+  }
+
+  function settleRoundIfNeeded(){
+    if(state.questionsDone < QUESTIONS_PER_ROUND) return false;
+
+    const peaLeft = Math.max(0, state.peaHp);
+    const zombieLeft = Math.max(0, state.zombieHp);
+    const win = zombieLeft < peaLeft;
+    log(`📊 本关结算：${currentLevel().peaName} HP <strong>${peaLeft}</strong>，${currentLevel().zombieName} HP <strong>${zombieLeft}</strong>。`);
+    endGame(win);
+    return true;
+  }
+
+  function finishQuestionAndContinue(){
+    state.questionsDone += 1;
+    if(settleRoundIfNeeded()) return;
+    nextQuestion();
+  }
+
+  function applyStreakBonusIfNeeded(){
+    if(state.streak > 0 && state.streak % STREAK_TARGET === 0){
+      state.nextQuestionExtraMs = STREAK_NEXT_QUESTION_BONUS_MS;
+      log(`🔥 <span class="warn">连对 ${STREAK_TARGET} 题！奖励触发！</span> 下一题限时 +${STREAK_NEXT_QUESTION_BONUS_MS / 1000}s（仅生效1题）`);
+    }
+  }
+
+  function onTimeout(){
+    if(!state.playing || !state.q) return;
+    state.streak = 0;
+    damagePea(TIMEOUT_DAMAGE, "超时！");
+    if(state.playing) finishQuestionAndContinue();
+  }
+
+  function submit(){
+    if(!state.playing || !state.q) return;
+
+    const raw = $("answer").value.trim();
+    if(raw===""){ log(`🫣 先输入答案再发射！`); return; }
+
+    stopTimer();
+    const ans = Number(raw);
+    const correct = state.q.answer;
+
+    if(ans === correct){
+      state.streak++;
+      log(`✅ <span class="good">正确</span>：<strong>${state.q.explain}</strong>`);
+      damageZombie(5, "命中！");
+      if(state.playing) applyStreakBonusIfNeeded();
+      if(state.playing) finishQuestionAndContinue();
+    }else{
+      state.streak = 0;
+      log(`❌ <span class="bad">错误</span>：正确答案是 <strong>${correct}</strong>`);
+      damagePea(WRONG_DAMAGE, "答错！");
+      if(state.playing) finishQuestionAndContinue();
+    }
+  }
+
+  function skip(){
+    if(!state.playing || !state.q) return;
+    stopTimer();
+    state.streak = 0;
+    log(`⏭️ 跳过：${state.q.text.replace("?", state.q.answer)}`);
+    finishQuestionAndContinue();
+  }
+
+  function startGame(){
+    state.playing=true;
+    state.questionsDone = 0;
+    state.nextQuestionExtraMs = 0;
+    updateLevelUI();
+    setupLevelSprites();
+    setSpriteState(true);
+    setPhaseBadge(`战斗中（第${state.levelIndex + 1}关）`,"good");
+    $("log").innerHTML="";
+    log(`🌱 ${currentLevel().peaName} 出场！敌人是 <strong>${currentLevel().zombieName}</strong> ${currentLevel().zombieEmoji}`);
+    log(`模式：<span class="warn">表内乘除法混合（2~9）</span>｜每关固定 <span class="warn">${QUESTIONS_PER_ROUND}</span> 题｜每题限时 <span class="warn">10s</span>｜连对 <span class="warn">3</span> 题：下一题 +3s（仅1题）`);
+    nextQuestion();
+  }
+
+  function createEndSlot({ cls, imgSrc, fallbackEmoji, title, configPath }){
+    const slot = document.createElement("div");
+    slot.className = `endSlot ${cls}`;
+    if(imgSrc){
+      const img = document.createElement("img");
+      img.className = "gif";
+      img.src = imgSrc;
+      img.alt = title;
+      img.style.objectFit = IMAGE_FIT;
+      slot.appendChild(img);
+    }else{
+      slot.innerHTML = `
+        <div class="ph" style="height:100%;border:none;background:transparent;">
+          <div class="big">${fallbackEmoji}</div>
+          <div class="txt"><strong>${title}</strong><br/>图片占位：<code>${configPath}</code></div>
+        </div>
+      `;
+    }
+    return slot;
+  }
+
+  function showEndScreen(win, levelIndexSnapshot){
+    const overlay = $("overlay");
+    const title = $("endTitle");
+    const badge = $("endBadge");
+    const actionBtn = $("btnPlayAgain");
+    const text = $("endText");
+    const scene = $("sceneSprites");
+    const endScene = document.querySelector(".endScene");
+    const lvl = LEVELS[levelIndexSnapshot];
+    scene.innerHTML = "";
+
+    if(win){
+      endScene.classList.add("win-scene");
+      scene.classList.add("win-only");
+      scene.classList.remove("single-top");
+      title.textContent = `🎉 第${levelIndexSnapshot + 1}关胜利！`;
+      badge.textContent = "Success";
+      badge.style.color = "var(--good)";
+      badge.style.borderColor = "rgba(45,212,191,.45)";
+      actionBtn.textContent = (levelIndexSnapshot < LEVELS.length - 1) ? `进入第${levelIndexSnapshot + 2}关` : "从第1关重新开始";
+
+      scene.appendChild(createEndSlot({
+        cls:"solo",
+        imgSrc: lvl.winPeaImage,
+        fallbackEmoji: lvl.peaEmoji,
+        title: `${lvl.peaName}（胜利图）`,
+        configPath: `LEVELS[${levelIndexSnapshot}].winPeaImage`
+      }));
+
+      if(levelIndexSnapshot < LEVELS.length - 1){
+        text.innerHTML = `你已通过第 <strong>${levelIndexSnapshot + 1}</strong> 关，将晋级到第 <strong>${levelIndexSnapshot + 2}</strong> 关。`;
+      }else{
+        text.innerHTML = `你已通关全部 <strong>${LEVELS.length}</strong> 关！下一局将从第1关重新开始。`;
+      }
+    }else{
+      endScene.classList.remove("win-scene");
+      scene.classList.remove("win-only");
+      scene.classList.add("single-top");
+      title.textContent = `😵 第${levelIndexSnapshot + 1}关失败`;
+      badge.textContent = "Fail";
+      badge.style.color = "var(--bad)";
+      badge.style.borderColor = "rgba(251,113,133,.45)";
+      actionBtn.textContent = "回到第1关";
+
+      scene.appendChild(createEndSlot({
+        cls:"solo",
+        imgSrc: lvl.losePeaImage,
+        fallbackEmoji: lvl.peaEmoji,
+        title: `${lvl.peaName}（失败图）`,
+        configPath: `LEVELS[${levelIndexSnapshot}].losePeaImage`
+      }));
+
+      text.innerHTML = `失败后会退回第 <strong>1</strong> 关重新开始。`;
+    }
+
+    overlay.classList.add("show");
+  }
+
+  function closeOverlay(){
+    $("overlay").classList.remove("show");
+  }
+
+  function hardReset(){
+    stopTimer();
+    state.playing=false;
+    state.q=null;
+    state.streak=0;
+    state.questionsDone=0;
+    state.nextQuestionExtraMs=0;
+    state.levelIndex = 0;
+    state.pendingLevelIndex = 0;
+    updateLevelUI();
+    setupLevelSprites();
+    setSpriteState(false);
+    setPhaseBadge("准备中","");
+    $("question").textContent='点击“开始”出题';
+    $("timer").textContent="⏱ 10.0s";
+    $("log").innerHTML="";
+    resetHP();
+    log(`👋 当前是第1关，点击“开始”进入战斗！`);
+    syncHP();
+  }
+
+  // ---- Events ----
+  $("btnStart").addEventListener("click", () => {
+    if(state.playing) return;
+    closeOverlay();
+    resetHP();
+    startGame();
+  });
+
+  $("btnReset").addEventListener("click", () => {
+    closeOverlay();
+    hardReset();
+  });
+
+  $("btnNewZombie").addEventListener("click", () => {
+    if(state.playing){
+      log(`⚠️ 战斗中不能重试本关，请先完成本局。`);
+      return;
+    }
+    closeOverlay();
+    resetHP();
+    startGame();
+  });
+
+  $("btnSubmit").addEventListener("click", submit);
+  $("btnSkip").addEventListener("click", skip);
+  $("answer").addEventListener("keydown", (e) => {
+    if(e.key === "Enter") submit();
+  });
+
+  $("btnPlayAgain").addEventListener("click", () => {
+    closeOverlay();
+    state.levelIndex = state.pendingLevelIndex;
+    updateLevelUI();
+    setupLevelSprites();
+    resetHP();
+    startGame();
+  });
+
+  $("btnClose").addEventListener("click", closeOverlay);
+
+  // ---- Init ----
+  updateLevelUI();
+  setupLevelSprites();
+  resetHP();
+  setSpriteState(false);
+  setPhaseBadge("准备中","");
+  log(`👋 这是 8 关乘除混合闯关。第1关开始，胜利晋级，失败回到第1关。`);
+  syncHP();
+})();
+</script>
+</body>
+</html>
